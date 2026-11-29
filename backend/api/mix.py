@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from utils.fluid_lock import render_midi
+
 import copy
 import pathlib
 import uuid
@@ -154,7 +156,7 @@ def render_track_preview(track_id: str, session: SessionStore = Depends(get_user
 
     from backend.api.midi import _active_soundfont
     sf2_kwargs = {"sf2_path": _active_soundfont} if _active_soundfont else {}
-    audio = midi_data.fluidsynth(fs=sr, **sf2_kwargs)
+    audio = render_midi(midi_data, sr, **sf2_kwargs)
     if audio is None or len(audio) == 0:
         raise HTTPException(500, "FluidSynth render produced no audio")
 
@@ -224,7 +226,7 @@ def _run_mix_render(job_id: str, session: SessionStore) -> dict:
             # Use active soundfont from MIDI module if available
             from backend.api.midi import _active_soundfont
             sf2_kwargs = {"sf2_path": _active_soundfont} if _active_soundfont else {}
-            audio = midi_data.fluidsynth(fs=sr, **sf2_kwargs)
+            audio = render_midi(midi_data, sr, **sf2_kwargs)
             if audio is not None and len(audio) > 0:
                 audio = audio.astype(np.float32)
                 peak = np.abs(audio).max()
