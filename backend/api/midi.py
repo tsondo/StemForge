@@ -395,6 +395,43 @@ def save_midi(req: SaveRequest, session: SessionStore = Depends(get_user_session
     return {"path": str(out_path)}
 
 
+@router.get("/download-zip")
+def download_midi_zip(session: SessionStore = Depends(get_user_session)):
+    """Zip of every extracted stem's MIDI file (plus the merged arrangement)."""
+    import io
+    import re
+    import zipfile
+
+    from fastapi.responses import StreamingResponse
+
+    stem_midi = session.stem_midi_data
+    merged = session.merged_midi_data
+    if not stem_midi and merged is None:
+        raise HTTPException(404, "No MIDI available - run MIDI extraction first")
+
+    def _midi_bytes(md) -> bytes:
+        with tempfile.TemporaryDirectory() as tmp:
+            p = pathlib.Path(tmp) / "x.mid"
+            md.write(str(p))
+            return p.read_bytes()
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for label, md in stem_midi.items():
+            zf.writestr(f"{re.sub(r'[^a-zA-Z0-9_.-]', '_', label)}.mid", _midi_bytes(md))
+        if merged is not None:
+            zf.writestr("merged.mid", _midi_bytes(merged))
+    buf.seek(0)
+
+    base = ((session.audio_info or {}).get("filename") or "stemforge").rsplit(".", 1)[0]
+    base = re.sub(r"[^a-zA-Z0-9_.-]+", "_", base).strip("_") or "stemforge"
+    return StreamingResponse(
+        buf,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{base}_midi.zip"'},
+    )
+
+
 @router.post("/import")
 async def import_midi_file(
     file: UploadFile = File(...),
