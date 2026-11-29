@@ -113,51 +113,61 @@ export function initLoader() {
   });
 }
 
-async function handleFile(file) {
+/**
+ * Show an already-uploaded (or library-restored) file: file-info strip, drop-zone
+ * label, transport bar, and the 'fileLoaded' event for the other tabs.
+ */
+export function showLoadedFile(info) {
   const dropZone = document.getElementById('drop-zone');
   const fileInfoEl = document.getElementById('file-info');
+
+  appState.audioPath = info.path;
+  appState.audioInfo = info;
+
+  // Show file info
+  fileInfoEl.classList.remove('hidden');
+  clearChildren(fileInfoEl);
+  fileInfoEl.append(
+    el('span', { className: 'fi-item' },
+      el('span', { className: 'fi-label' }, 'File: '),
+      el('span', {}, info.filename),
+    ),
+    el('span', { className: 'fi-item' },
+      el('span', { className: 'fi-label' }, 'Duration: '),
+      el('span', {}, formatTime(info.duration)),
+    ),
+    el('span', { className: 'fi-item' },
+      el('span', { className: 'fi-label' }, 'Rate: '),
+      el('span', {}, `${info.sample_rate} Hz`),
+    ),
+    el('span', { className: 'fi-item' },
+      el('span', { className: 'fi-label' }, 'Ch: '),
+      el('span', {}, `${info.channels}`),
+    ),
+  );
+
+  // Update drop zone
+  clearChildren(dropZone);
+  dropZone.append(
+    el('span', { className: 'drop-text' }, `\u2713 ${info.filename}`),
+    el('span', { className: 'drop-hint' }, 'Drop another file to replace'),
+  );
+
+  // Load in transport bar (stopped at position 0)
+  transportLoad(`/api/audio/stream?path=${encodeURIComponent(info.path)}`, info.filename, false, 'Upload');
+
+  appState.emit('fileLoaded', info);
+}
+
+async function handleFile(file) {
+  const dropZone = document.getElementById('drop-zone');
 
   clearChildren(dropZone);
   dropZone.appendChild(el('span', { className: 'drop-text' }, 'Uploading...'));
 
   try {
     const info = await apiUpload('/upload', file);
-    appState.audioPath = info.path;
-    appState.audioInfo = info;
-
-    // Show file info
-    fileInfoEl.classList.remove('hidden');
-    clearChildren(fileInfoEl);
-    fileInfoEl.append(
-      el('span', { className: 'fi-item' },
-        el('span', { className: 'fi-label' }, 'File: '),
-        el('span', {}, info.filename),
-      ),
-      el('span', { className: 'fi-item' },
-        el('span', { className: 'fi-label' }, 'Duration: '),
-        el('span', {}, formatTime(info.duration)),
-      ),
-      el('span', { className: 'fi-item' },
-        el('span', { className: 'fi-label' }, 'Rate: '),
-        el('span', {}, `${info.sample_rate} Hz`),
-      ),
-      el('span', { className: 'fi-item' },
-        el('span', { className: 'fi-label' }, 'Ch: '),
-        el('span', {}, `${info.channels}`),
-      ),
-    );
-
-    // Update drop zone
-    clearChildren(dropZone);
-    dropZone.append(
-      el('span', { className: 'drop-text' }, `\u2713 ${info.filename}`),
-      el('span', { className: 'drop-hint' }, 'Drop another file to replace'),
-    );
-
-    // Load in transport bar (stopped at position 0)
-    transportLoad(`/api/audio/stream?path=${encodeURIComponent(info.path)}`, info.filename, false, 'Upload');
-
-    appState.emit('fileLoaded', info);
+    showLoadedFile(info);
   } catch (err) {
     clearChildren(dropZone);
     dropZone.append(

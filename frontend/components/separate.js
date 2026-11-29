@@ -597,7 +597,7 @@ function stopOtherPlayers(except) {
   }
 }
 
-function showStemResults(stemPaths) {
+export function showStemResults(stemPaths) {
   const container = document.getElementById('sep-results');
   stemPlayers.length = 0;
 

@@ -590,7 +590,7 @@ async function handleMidiImport() {
   }
 }
 
-function showMidiResults(result) {
+export function showMidiResults(result) {
   const container = document.getElementById('midi-results');
   midiPlayers.length = 0;
   // Old cards are about to be superseded — silence their hardware sends.
