@@ -128,8 +128,18 @@ def _run_separation(
                 path=path,
             ))
 
+    # Keep a permanent copy so a crash / restart never loses finished work.
+    library_id = None
+    try:
+        from backend.services import library
+        library_id = library.create_from_session(session, engine=engine, model_id=model_id)
+    except Exception:  # noqa: BLE001 - never fail a finished separation over this
+        import logging
+        logging.getLogger("stemforge").warning("Library save failed", exc_info=True)
+
     return {
         "stem_paths": {k: str(v) for k, v in stem_paths.items()},
+        "library_id": library_id,
     }
 
 

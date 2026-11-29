@@ -189,6 +189,7 @@ async function initComponents() {
     { initCompose },
     { initExport },
     { initTransport },
+    { initLibrary },
   ] = await Promise.all([
     import('./components/loader.js'),
     import('./components/separate.js'),
@@ -199,6 +200,7 @@ async function initComponents() {
     import('./components/compose.js'),
     import('./components/export.js'),
     import('./components/audio-player.js'),
+    import('./components/library.js'),
   ]);
 
   initLoader();
@@ -210,6 +212,7 @@ async function initComponents() {
   initCompose();
   initExport();
   initTransport();
+  initLibrary();
 }
 
 // ─── New Session ─────────────────────────────────────────────────────────

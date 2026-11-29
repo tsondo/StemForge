@@ -188,6 +188,14 @@ def _run_midi_extraction(
                 is_drum=default_drum,
             ))
 
+    # Persist the MIDI next to the stems in the library (crash-proof).
+    try:
+        from backend.services import library
+        library.attach_midi(session)
+    except Exception:  # noqa: BLE001 - never fail a finished extraction over this
+        import logging
+        logging.getLogger("stemforge").warning("Library MIDI save failed", exc_info=True)
+
     return {
         "labels": list((result.stem_midi_data or {}).keys()),
         "stem_info": stem_info,

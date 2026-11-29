@@ -1,0 +1,66 @@
+
+/* ─── Library panel ─────────────────────────────────────────────────── */
+
+.lib-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 60px 16px 16px;
+  overflow-y: auto;
+}
+
+.lib-panel {
+  width: 100%;
+  max-width: 760px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px 20px;
+}
+
+.lib-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.lib-header h2 { margin: 0; font-size: 18px; }
+.lib-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.lib-hint { margin: 8px 0 4px; font-size: 13px; }
+.lib-status { min-height: 18px; font-size: 13px; margin-bottom: 8px; }
+
+.lib-list { display: flex; flex-direction: column; gap: 10px; }
+
+.lib-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.lib-row-main { min-width: 0; flex: 1; }
+.lib-title { font-weight: 600; overflow-wrap: anywhere; }
+.lib-meta { font-size: 12px; margin-top: 2px; }
+.lib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.lib-chip {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+.lib-chip-stem { border-color: var(--wave-audio-progress); }
+.lib-chip-midi { border-color: var(--wave-midi-progress); }
+
+.lib-row-actions { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }

@@ -182,6 +182,7 @@ utils/  →  models/  →  pipelines/  →  backend/services/  →  backend/api/
 | `session_store.py` | `SessionStore` — thread-safe singleton replacing old `AppState`; holds audio/stem/MIDI/mix/compose state |
 | `pipeline_manager.py` | Lazy-loaded pipeline singletons with GPU memory lock; `get_demucs()`, `get_roformer()`, `get_effects()`, etc. |
 | `acestep_state.py` | Thread-safe AceStep subprocess status: disabled / starting / running / crashed |
+| `library.py` | Persistent library: every finished separation / MIDI extraction is copied to `LIBRARY_DIR`, restorable and deletable |
 
 ### API Endpoints (`backend/api/`)
 
@@ -312,6 +313,12 @@ utils/  →  models/  →  pipelines/  →  backend/services/  →  backend/api/
 | POST | /api/enhance/autotune | job | Start auto-tune (CREPE + WORLD/STFT pitch correction) |
 | GET | /api/enhance/effects-options | sync | Effects chain schema (types, methods, params) |
 | POST | /api/enhance/effects | job | Start effects chain (EQ, compressor, gate, stereo width) |
+| GET | /api/library | sync | Saved separations / MIDI (newest first) |
+| POST | /api/library/save-current | sync | Snapshot the session's stems and MIDI into the library |
+| POST | /api/library/import-existing | sync | Rescue stems already on disk in `output/stems/` into the library |
+| POST | /api/library/{id}/restore | sync | Load a saved entry back into the session |
+| POST | /api/library/{id}/rename | sync | Rename an entry |
+| DELETE | /api/library/{id} | sync | Delete an entry and its files |
 | POST | /api/export | job | Start export |
 | POST | /api/export/download-zip | sync | Zip download |
 
@@ -435,6 +442,7 @@ StemForgeError
 | `SFX_DIR` | `~/.local/share/stemforge/output/sfx/` |
 | `ENHANCE_DIR` | `~/.local/share/stemforge/output/enhance/` |
 | `EXPORT_DIR` | `~/.local/share/stemforge/output/exports/` |
+| `LIBRARY_DIR` | `~/.local/share/stemforge/output/library/` |
 
 ---
 

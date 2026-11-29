@@ -55,6 +55,7 @@ class SessionStore:
         self._enhance_paths: dict[str, pathlib.Path] = {}  # label → enhanced output path
         self._lyrics_paths: dict[str, pathlib.Path] = {}  # label → lyrics file path
         self._kept_clips: set[str] = set()  # paths explicitly kept by user
+        self.library_id: str | None = None  # library entry these stems/MIDI belong to
 
     # -- audio_path --
     @property
@@ -260,6 +261,7 @@ class SessionStore:
             self._enhance_paths = {}
             self._lyrics_paths = {}
             self._kept_clips = set()
+            self.library_id = None
 
     def to_dict(self) -> dict[str, Any]:
         with self._lock:
