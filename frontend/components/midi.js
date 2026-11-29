@@ -960,7 +960,18 @@ function buildMidiCard(label, info, opts = {}) {
 
   const saveBtn = el('button', {
     className: 'btn btn-sm',
+    title: merged ? 'Download one .mid per stem (plus merged.mid) as a zip' : 'Save this stem as a .mid file',
     onClick: async () => {
+      if (merged) {
+        try {
+          const base = ((appState.audioInfo && appState.audioInfo.filename) || 'stemforge')
+            .replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_.-]+/g, '_');
+          await saveFileAs('/api/midi/download-zip', `${base}_midi.zip`);
+        } catch (err) {
+          alert(`Download failed: ${err.message}`);
+        }
+        return;
+      }
       try {
         const res = await api('/midi/save', {
           method: 'POST',
@@ -971,7 +982,7 @@ function buildMidiCard(label, info, opts = {}) {
         alert(`Save failed: ${err.message}`);
       }
     },
-  }, '\u2193 Save');
+  }, merged ? '\u2193 Save all (.zip)' : '\u2193 Save');
 
   const header = el('div', { className: 'stem-card-header' },
     el('span', { className: 'stem-label' }, `${displayName} (${info.note_count} notes)`),

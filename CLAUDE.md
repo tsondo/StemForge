@@ -212,6 +212,7 @@ utils/  →  models/  →  pipelines/  →  backend/services/  →  backend/api/
 | POST | /api/midi/render | sync | FluidSynth render to WAV; accepts `merged`. `program`/`is_drum` are optional overrides — omit to preserve each instrument's own voice |
 | POST | /api/midi/events | sync | Flatten session MIDI to a JSON note-event list for Web MIDI (read-only) |
 | POST | /api/midi/save | sync | Save MIDI to disk |
+| GET | /api/midi/download-zip | sync | Zip of every extracted stem's `.mid` plus `merged.mid` |
 | GET | /api/midi/stems | sync | Available MIDI stem labels |
 | GET | /api/midi/gm-programs | sync | 128 GM program names + smart per-stem defaults |
 | POST | /api/midi/import | sync | Import an external .mid/.midi into the session |
