@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from utils.fluid_lock import render_midi
+
 import copy
 import pathlib
 import tempfile
@@ -245,7 +247,7 @@ def render_midi_to_audio(req: RenderRequest, session: SessionStore = Depends(get
 
     # Render via FluidSynth (with active soundfont if set)
     sf2_kwargs = {"sf2_path": _active_soundfont} if _active_soundfont else {}
-    audio = midi_data.fluidsynth(fs=sr, **sf2_kwargs)
+    audio = render_midi(midi_data, sr, **sf2_kwargs)
     if audio is None or len(audio) == 0:
         raise HTTPException(500, "FluidSynth render produced no audio")
 
